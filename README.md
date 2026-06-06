@@ -136,3 +136,8 @@ VideoTranscribe/
 ## License
 
 MIT
+```
+## 关于与致谢
+本项目是原项目 [xiaoerzhan/claude-skill-video-transcribe] 的 Windows 适配版本，在原项目基础上进行了 Windows 平台的兼容性修改。
+原项目由 xiaoerzhan 开发，基于 MIT 协议开源，在此表示感谢。
+
