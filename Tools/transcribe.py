@@ -18,6 +18,23 @@ import sys
 import subprocess
 import tempfile
 import pathlib
+import locale
+
+# Windows 编码修复：让 subprocess 用 UTF-8 而不是 GBK
+if sys.platform == "win32":
+    os.environ.setdefault("PYTHONIOENCODING", "utf-8")
+    if locale.getpreferredencoding() != "utf-8":
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
+def _run_ytdlp(args, **kwargs):
+    """yt-dlp 子进程调用，自动处理 Windows 编码和 YouTube JS 挑战"""
+    encoding = "utf-8" if sys.platform == "win32" else locale.getpreferredencoding()
+    env = os.environ.copy()
+    env["PYTHONIOENCODING"] = "utf-8"
+    if "timeout" not in kwargs:
+        kwargs["timeout"] = kwargs.get("timeout", 300)
+    return subprocess.run(args, capture_output=True, encoding=encoding, errors="replace", env=env, **kwargs)
 from datetime import datetime
 
 # ─── 工具函数 ─────────────────────────────────────────────
@@ -53,6 +70,7 @@ def try_fetch_subtitles(url, tmpdir):
     # 先尝试自动生成字幕（YouTube auto-subtitle），再尝试官方字幕
     cmd = [
         "yt-dlp",
+        "--remote-components", "ejs:github",
         "--write-auto-sub",
         "--write-sub",
         "--sub-lang", "zh-Hans,zh,zh-Hant,en",
@@ -62,7 +80,7 @@ def try_fetch_subtitles(url, tmpdir):
         "-o", sub_path,
         url
     ]
-    result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+    result = _run_ytdlp(cmd, timeout=60)
 
     # 找下载下来的字幕文件
     for fname in os.listdir(tmpdir):
@@ -113,13 +131,14 @@ def download_audio(url, tmpdir):
     audio_path = os.path.join(tmpdir, "audio.mp3")
     cmd = [
         "yt-dlp",
+        "--remote-components", "ejs:github",
         "-x", "--audio-format", "mp3",
         "--audio-quality", "32K",
         "--no-playlist",
         "-o", audio_path,
         url
     ]
-    result = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+    result = _run_ytdlp(cmd, timeout=600)
     if result.returncode != 0:
         raise RuntimeError(f"yt-dlp 下载失败：{result.stderr[-500:]}")
     if not os.path.exists(audio_path):
@@ -137,7 +156,7 @@ def extract_audio_from_local(input_path, tmpdir):
     print("🎵 提取音频中...", flush=True)
     audio_path = os.path.join(tmpdir, "audio.mp3")
     cmd = ["ffmpeg", "-i", input_path, "-vn", "-ar", "16000", "-ac", "1", "-ab", "32k", "-f", "mp3", audio_path, "-y"]
-    result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+    result = _run_ytdlp(cmd, timeout=300)
     if result.returncode != 0:
         raise RuntimeError(f"ffmpeg 提取音频失败：{result.stderr[-300:]}")
     return audio_path

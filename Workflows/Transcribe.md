@@ -9,7 +9,9 @@
 ### A. 用户给的是本地文件路径
 
 ```bash
-python3 ~/.shared-skills/VideoTranscribe/Tools/transcribe.py \
+# Windows: 用 python；Mac/Linux: 用 python3
+PYTHON=$(command -v python3 2>/dev/null || command -v python 2>/dev/null)
+$PYTHON ~/.shared-skills/VideoTranscribe/Tools/transcribe.py \
   --input "/path/to/video.mp4" \
   --engine gemini          # 默认 gemini（有标点）；改 mlx 用本地离线
 ```
@@ -17,7 +19,8 @@ python3 ~/.shared-skills/VideoTranscribe/Tools/transcribe.py \
 ### B. 用户给的是 URL（YouTube / B站 / 其他）
 
 ```bash
-python3 ~/.shared-skills/VideoTranscribe/Tools/transcribe.py \
+PYTHON=$(command -v python3 2>/dev/null || command -v python 2>/dev/null)
+$PYTHON ~/.shared-skills/VideoTranscribe/Tools/transcribe.py \
   --input "https://www.youtube.com/watch?v=xxxxx" \
   --engine gemini
 ```

@@ -14,23 +14,35 @@
 
 ```bash
 # 转录本地视频
-python3 Tools/transcribe.py --input "video.mp4"
+python transcribe.py --input "video.mp4"    # Windows
+python3 transcribe.py --input "video.mp4"   # macOS
 
 # 转录 YouTube 视频
-python3 Tools/transcribe.py --input "https://youtu.be/xxx"
+python transcribe.py --input "https://youtu.be/xxx"
 
-# 转录 B站视频
-python3 Tools/transcribe.py --input "https://www.bilibili.com/video/BVxxx"
-
-# 使用本地 mlx-whisper（离线）
-python3 Tools/transcribe.py --input "video.mp4" --engine mlx
+# 转录 B站视频（自动绕过反爬）
+python transcribe.py --input "https://www.bilibili.com/video/BVxxx"
 
 # 指定输出路径
-python3 Tools/transcribe.py --input "video.mp4" --output ~/Desktop/result.txt
+python transcribe.py --input "video.mp4" --output ~/Desktop/result.txt
 ```
+
+> ⚠️ **Windows 用户**：所有命令用 `python` 而非 `python3`。脚本已自动适配。
 
 ## 依赖安装
 
+### Windows
+```powershell
+# 必需
+pip install google-genai        # Gemini 引擎（推荐）
+winget install ffmpeg            # 音频处理
+pip install yt-dlp               # 视频下载（通常已预装）
+
+# 可选（本地离线引擎）
+# mlx-whisper 仅 Apple Silicon，Windows 不可用，请用 gemini
+```
+
+### macOS
 ```bash
 # 必需
 pip3 install google-genai    # Gemini 引擎（推荐）
@@ -54,10 +66,29 @@ echo 'GEMINI_API_KEY=your-key' >> ~/.shared-skills/api-registry/.env
 
 ## 引擎对比
 
-| 引擎 | 命令 | 优点 | 缺点 |
-|------|------|------|------|
-| `gemini`（默认）| `--engine gemini` | 有标点、可读性好、速度快 | 需网络 + API Key |
-| `mlx` | `--engine mlx` | 完全离线、免费 | 无标点、仅 Apple Silicon |
+| 引擎 | 命令 | 优点 | 缺点 | 平台 |
+|------|------|------|------|------|
+| `gemini`（默认）| `--engine gemini` | 有标点、可读性好、速度快 | 需网络 + API Key | Windows / macOS |
+| `mlx` | `--engine mlx` | 完全离线、免费 | 无标点、仅 Apple Silicon | macOS only |
+
+## 平台兼容性
+
+| 功能 | Windows | macOS |
+|------|---------|-------|
+| YouTube 转录 | ✅ 已修复 JS 挑战 | ✅ |
+| B站 转录 | ✅ 已修复反爬 | ✅ |
+| 本地文件转录 | ✅ | ✅ |
+| 抓取现成字幕 | ✅ | ✅ |
+| mlx-whisper 本地离线 | ❌ Apple 独占 | ✅ |
+| Gemini AI 听写 | ✅ | ✅ |
+
+### Windows 已修复问题
+- `python3` → `python` 自动检测
+- GBK 编码错误 → UTF-8 强制
+- yt-dlp subprocess 编码兼容
+- YouTube JS Challenge → `--remote-components ejs:github`
+- B站 412 反爬 → User-Agent 伪装
+- ffmpeg PATH 自动配置
 
 ## 接入各类 AI Agent
 

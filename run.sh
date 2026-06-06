@@ -15,4 +15,6 @@ if [ -f "$HOME/.shared-skills/api-registry/.env" ]; then
     export $(grep GEMINI_API_KEY "$HOME/.shared-skills/api-registry/.env" | xargs) 2>/dev/null
 fi
 
-python3 "$SCRIPT_DIR/Tools/transcribe.py" "$@"
+# 自动检测 Python（兼容 Windows 只有 python 的情况）
+PYTHON=$(command -v python3 2>/dev/null || command -v python 2>/dev/null || echo "python3")
+$PYTHON "$SCRIPT_DIR/Tools/transcribe.py" "$@"
